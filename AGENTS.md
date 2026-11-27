@@ -61,6 +61,12 @@ pressed within 3 s of the last tap/swipe as well as within
 3 s of the last reload — so swipe/tap then BACK leaves at
 once instead of reloading first. Zaisen got the same
 change as zai-b40.
+rdr-b13 = the startup default frame is the +10 min
+forecast (user request 2026-11-27; applied to odekake
+too): _defPending is armed at open and by reload(), and
+applyDefaultFrame() selects the off === 10 frame when
+frames land (loadMeta / pollHere). A manual time step
+disarms it.
 Frame layout since 2026-11-15 (server-side only, no page
 change): the image is still 448x286, but the map is now
 404x286 (full height) and the legend is a VERTICAL column
@@ -170,3 +176,21 @@ radar_gen.py remains as a backup implementation.
 
 Voice launch name: "radar".
 Personal use only; do not submit for store review.
+
+Cloudflare migration (assessed 2026-11-17, user considering):
+Workers FREE tier cannot host RadarGen — the 10 ms CPU per
+request cap kills base-map rendering, tile compositing and
+PNG encoding (request volume, storage and serving all fit
+easily). Workers Paid ($5/mo, 30 s CPU) would fit a full port
+(JS rewrite; landuse meshes pre-built into R2). A hybrid
+(laptop generates, Cloudflare only serves) is the free-tier
+option. User leaned to Cloud Run but decided against it
+(2026-11-17): with a few opens a day the instance would
+almost always be cold, making the typical open slower than
+the always-warm laptop listener — "if it's slower than now,
+pass". Do not re-propose unless the latency picture changes.
+
+Note: radar is also embedded in aiui-odekake (combo agent).
+Standing rule (user, 2026-11-17): functional fixes here must
+be ported to odekake too — edit this agent, then re-run
+`../aiui-odekake/tools/merge.py` and rebuild odekake in Studio.

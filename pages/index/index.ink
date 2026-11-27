@@ -5,6 +5,11 @@
 </script>
 
 <script setup>
+// rdr-b13: the startup default frame is the +10 min forecast
+// (user request 2026-11-27, radar + odekake). _defPending is
+// armed at open and by reload() (a reload re-runs the open
+// sequence); the first frames to land select off === 10 via
+// applyDefaultFrame. A manual time step disarms it.
 // rdr-b11: a third here-mode view, 詳細 (detail): the current
 // location at 1.5x the near zoom (user request 2026-11-14).
 // The here cycle is now here -> widehere -> detail -> here.
@@ -80,7 +85,7 @@
 // image, nothing essential below it.
 export default {
   data: {
-    build: 'rdr-b12',
+    build: 'rdr-b13',
     status: '読込中…',
     imgSrc: '',
     hint: 'タップ: 切替 / スワイプ: 時刻 / バック: 再読込'
@@ -99,6 +104,7 @@ export default {
   _mode: 'home',
   _view: 0,
   _fIdx: 0,
+  _defPending: true,
   _frames: [{ off: 0, vt: '', display: '' }],
   _tapTimer: null,
   _tapLockUntil: 0,
@@ -176,6 +182,7 @@ export default {
             if (mode === this._mode) {
               this._frames = m.frames;
               if (this._fIdx >= this._frames.length) this._fIdx = this._frames.length - 1;
+              this.applyDefaultFrame();
             }
           }
           if (cb) cb(m);
@@ -183,6 +190,20 @@ export default {
         fail: () => { if (cb) cb(null); }
       });
     } catch (e) { if (cb) cb(null); }
+  },
+  // rdr-b13: while _defPending is armed, select the +10 min
+  // forecast frame as the default display. Disarms once a
+  // +10 frame exists in the landed frames; frames without a
+  // +10 entry leave it armed for the next landing.
+  applyDefaultFrame() {
+    if (!this._defPending) return;
+    for (let i = 0; i < this._frames.length; i++) {
+      if (this._frames[i].off === 10) {
+        this._fIdx = i;
+        this._defPending = false;
+        return;
+      }
+    }
   },
   startHere() {
     let geo = null;
@@ -269,6 +290,7 @@ export default {
             this._view = 0;
             if (this._fIdx >= m.frames.length) this._fIdx = 0;
             this._frames = m.frames;
+            this.applyDefaultFrame();
             this._hereReady = true;
             this.setData({ hint: 'タップ: 切替 / スワイプ: 時刻 / バック: 再読込' });
             this.applyView();
@@ -330,6 +352,7 @@ export default {
     this._mode = 'home';
     this._view = 0;
     this._fIdx = 0;
+    this._defPending = true;
     this._frames = [{ off: 0, vt: '', display: '' }];
     this._paintedVt = '';
     this._homeReady = false;
@@ -351,6 +374,7 @@ export default {
     this.applyView();
   },
   stepTime(dir) {
+    this._defPending = false;
     const n = this._fIdx + dir;
     if (n < 0 || n >= this._frames.length) return;
     this._fIdx = n;
