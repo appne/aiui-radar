@@ -3,7 +3,12 @@
 "radar" — rain-radar viewer for Rokid Glasses. Shows JMA
 high-resolution precipitation nowcast rendered for the green
 monochrome display (dark base map, rain as a green brightness
-ladder, legend band, frame time baked into the image).
+ladder, legend band, frame time baked into the image). The
+baked time (top left, RadarGen render()) used to sit on a
+black plate; since 2026-12-02 it is drawn with the same black
+outline as the place labels and no plate (user request: the
+plate was distracting). The +Nmin tag top right keeps its
+small plate.
 
 Builds: rdr-b1 = home pipeline viewer. rdr-b2 was a server-side
 step only (forecast frames). rdr-b3 = swipe steps frame time
