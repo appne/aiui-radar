@@ -5,6 +5,16 @@
 </script>
 
 <script setup>
+// rdr-b14: reachability probes while frames are not ready
+// (user request 2026-12-02, after that morning's silent
+// iPhone-Tailscale drop left the page sitting at 作成中 with
+// no hint which leg was dead). Two stages, mirroring the
+// path the data takes: A = a public HTTPS fetch (glasses ->
+// phone relay -> internet), B = the listener's meta.json
+// (phone -> Tailscale -> laptop). The not-ready status
+// lines append probeText(), e.g. ' iPhone:OK PC:NG'.
+// Probes run only while the current mode is not ready and
+// stop on their own after ~2.5 min.
 // rdr-b13: the startup default frame is the +10 min forecast
 // (user request 2026-11-27, radar + odekake). _defPending is
 // armed at open and by reload() (a reload re-runs the open
@@ -85,7 +95,7 @@
 // image, nothing essential below it.
 export default {
   data: {
-    build: 'rdr-b13',
+    build: 'rdr-b14',
     status: '読込中…',
     imgSrc: '',
     hint: 'タップ: 切替 / スワイプ: 時刻 / バック: 再読込'
@@ -123,6 +133,11 @@ export default {
   _hereBaseReady: false,
   _basesAt: 0,
   _baseLeft: 0,
+  _probePub: '',
+  _probePc: '',
+  _probeShown: '',
+  _probeTimer: null,
+  _probeStopAt: 0,
   pollMs: 3000,
   onLoad() {
     this._openAt = Math.floor(Date.now() / 1000);
@@ -133,6 +148,7 @@ export default {
     this.postOpenPing();
     this.pollHomeFresh();
     this.startHere();
+    this.startProbes();
   },
   postOpenPing() {
     try {
@@ -145,6 +161,53 @@ export default {
         fail: () => {}
       });
     } catch (e) {}
+  },
+  // rdr-b14: staged reachability probes (see the header
+  // comment). runProbes fires both stages; each landing
+  // updates its stage and, only when the composed text
+  // actually changed, refreshes the waiting display via
+  // applyView (so the base map is not re-set needlessly).
+  startProbes() {
+    if (this._probeTimer) return;
+    this._probeStopAt = Date.now() + 150000;
+    const tick = () => {
+      this._probeTimer = null;
+      if (Date.now() > this._probeStopAt) return;
+      const ready = this._mode === 'home' ? this._homeReady : this._hereReady;
+      if (ready) return;
+      this.runProbes();
+      this._probeTimer = setTimeout(tick, 6000);
+    };
+    this._probeTimer = setTimeout(tick, 1500);
+  },
+  runProbes() {
+    try {
+      wx.request({
+        url: 'https://www.jma.go.jp/bosai/jmatile/data/nowc/targetTimes_N1.json',
+        timeout: 8000,
+        success: () => { this._probePub = 'OK'; this.refreshWait(); },
+        fail: () => { this._probePub = 'NG'; this.refreshWait(); }
+      });
+    } catch (e) { this._probePub = 'NG'; }
+    try {
+      wx.request({
+        url: this._base + 'meta.json',
+        timeout: 8000,
+        success: () => { this._probePc = 'OK'; this.refreshWait(); },
+        fail: () => { this._probePc = 'NG'; this.refreshWait(); }
+      });
+    } catch (e) { this._probePc = 'NG'; }
+  },
+  probeText() {
+    if (!this._probePub && !this._probePc) return '';
+    return ' iPhone:' + (this._probePub || '…') + ' PC:' + (this._probePc || '…');
+  },
+  refreshWait() {
+    const t = this.probeText();
+    if (t === this._probeShown) return;
+    this._probeShown = t;
+    const ready = this._mode === 'home' ? this._homeReady : this._hereReady;
+    if (!ready) this.applyView();
   },
   // The home frame counts as ready when the listener has answered
   // this open (answered_at) or a newer frame has landed; after ~2
@@ -314,7 +377,7 @@ export default {
         // rdr-b10: a frame was already painted this session —
         // keep showing it until the fresh frame is ready, and
         // swap exactly once then. Only the status changes.
-        this.setData({ status: v.label + '（更新中…）' });
+        this.setData({ status: v.label + '（更新中…）' + this.probeText() });
         return;
       }
       // Map-only stage (cold open): the base map for the
@@ -324,7 +387,7 @@ export default {
       const bust = this._mode === 'here' && this._basesAt ? ('?v=' + this._basesAt) : '';
       this.setData({
         imgSrc: this._base + 'base_' + v.key + '.png' + bust,
-        status: v.label + ' の地図（作成中…）'
+        status: v.label + ' の地図（作成中…）' + this.probeText()
       });
       return;
     }
@@ -349,6 +412,7 @@ export default {
     if (this._homeTimer) { clearTimeout(this._homeTimer); this._homeTimer = null; }
     if (this._pollTimer) { clearTimeout(this._pollTimer); this._pollTimer = null; }
     if (this._baseTimer) { clearTimeout(this._baseTimer); this._baseTimer = null; }
+    if (this._probeTimer) { clearTimeout(this._probeTimer); this._probeTimer = null; }
     this._mode = 'home';
     this._view = 0;
     this._fIdx = 0;
@@ -358,6 +422,9 @@ export default {
     this._homeReady = false;
     this._hereReady = false;
     this._hereBaseReady = false;
+    this._probePub = '';
+    this._probePc = '';
+    this._probeShown = '';
     this._openAt = Math.floor(Date.now() / 1000);
     this.setData({ status: '再読込中…', hint: 'もう一度バック: 終了' });
     this.loadMeta('home', (m) => {
@@ -367,6 +434,7 @@ export default {
     this.postOpenPing();
     this.pollHomeFresh();
     this.startHere();
+    this.startProbes();
   },
   cycleView() {
     const views = this._modes[this._mode].views;

@@ -67,6 +67,19 @@ too): _defPending is armed at open and by reload(), and
 applyDefaultFrame() selects the off === 10 frame when
 frames land (loadMeta / pollHere). A manual time step
 disarms it.
+rdr-b14 = staged reachability probes while frames are
+not ready (user request 2026-12-02, after that morning's
+silent iPhone-Tailscale drop left the page at 作成中
+with no hint which leg was dead): startProbes() runs
+from onLoad / reload() every ~6 s for up to 150 s while
+the current mode is not ready; stage A fetches a public
+JMA HTTPS file (glasses -> phone relay -> internet),
+stage B fetches the listener's meta.json (phone ->
+Tailscale -> laptop). applyView's two not-ready status
+lines append probeText() (' iPhone:OK PC:NG', '…' while
+a stage is pending); refreshWait() repaints only when
+the composed text changed, so the base map is not
+re-set needlessly. Ported to odekake as odk-b15.
 Frame layout since 2026-11-15 (server-side only, no page
 change): the image is still 448x286, but the map is now
 404x286 (full height) and the legend is a VERTICAL column
