@@ -21,6 +21,18 @@ freshest forecast basetime still lags the analysis time
 (the +60 target validtime is not published yet); the
 cycle then simply has 6 frames. That predates this
 change and applies to the old offset set too.
+WHITELIST GOTCHA (found the same day during the
+odk-b17 device check): the listener's GET /radar
+filename whitelist regexes (the .z route and the
+.png route) enumerated the old offsets
+(_p(5|10|30|60)), so _p20/_p45 requests returned
+404 — silently, since 404s leave no log line; the
+frames never cached and stepping to +20 painted
+black (the PNG fallback 404'd too). Both regexes
+are now _p(5|10|20|30|45|60) (listener backup
+GlassesChatServer.java.bak-20261206-pre-whitelist).
+When OFFSETS changes again, update the whitelist
+regexes in the same edit.
 
 Builds: rdr-b1 = home pipeline viewer. rdr-b2 was a server-side
 step only (forecast frames). rdr-b3 = swipe steps frame time
