@@ -148,6 +148,48 @@ daemon Enter (view near -> wide) and ArrowUp (+10 ->
 +30) both repainted from cache with the raw count
 unchanged at 26 (incl. the earlier curl test) — zero
 fetches per switch.
+rdr-b16 = startup-flow redesign (user design 2026-12-06:
+the first display must not feel like waiting). The home
+rain set is RETIRED: the listener no longer generates
+it (tickRequests only ensures the two Kyoto base PNGs
+exist), and the page opens on the Kyoto Station base
+map EMBEDDED in the page itself — BASE_B64 (the green
+channel of base_home.png / base_wide.png, zlib + base64
+in ~4 KB chunks, ~50 KB total) decoded via b64ToU8 +
+inflateZlib and painted on the canvas with zero
+network. BASE_SUM (inflated byte sum per view) guards
+the embed: a mismatch makes basePix() return null and
+the page falls back to the listener's base PNG (b15
+behaviour), per view. The two embedded zooms swap on
+tap during the base stage, and the chosen zoom carries
+over to the here set (pollHereBase / pollHere no longer
+reset _view), whose +10 is the first rain frame shown.
+Generation is now want-ordered: the page's /radar/request
+POST carries want="<view>:10" (wantHint(); _wantView is
+an override hook for the odekake shell), the listener
+renders that frame first and publishes meta-here early
+with "partial": true, then renders the want view's
+remaining offsets by distance, then the other views.
+The page accepts the early meta, keeps polling for the
+final one, and on its arrival clears the here pixFail
+set and re-kicks prefetch (frames whose .z failed
+against not-yet-rendered PNGs get retried). Prefetch
+order: displayed frame, same view's offsets by
+distance, other views each from their +10 (a _prefView
+hook lets the odekake combo prefetch around widehere).
+postOpenPing / pollHomeFresh / loadMeta are gone.
+Stub-sim verified: embedded base paints at onLoad with
+no network (sample bytes match the two bases), tap
+swaps zooms, want=widehere:10 after a pre-POST tap,
+zoom carry-over into here mode, partial->final meta
+flow with exactly 21 .z fetches, and the tampered-embed
+fallback (one flipped base64 char -> listener PNG for
+that view only). Listener side deployed + verified the
+same day (early-meta log lines for want=here:10 from an
+old page and want=widehere:10 for a Tokyo test request;
+Tokyo set generated in ~4 s, early meta ~3 s before
+completion). Studio/device verification pending in the
+same round as odk-b19.
 Frame layout since 2026-11-15 (server-side only, no page
 change): the image is still 448x286, but the map is now
 404x286 (full height) and the legend is a VERTICAL column
