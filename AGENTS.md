@@ -10,6 +10,18 @@ outline as the place labels and no plate (user request: the
 plate was distracting). The +Nmin tag top right keeps its
 small plate.
 
+Listener offsets (2026-12-06, user request): RadarGen's
+OFFSETS grew from 0/5/10/30/60 to 0/5/10/20/30/45/60
+(JMA publishes 5-min steps to +60). The page needed no
+change — frames arrive via the meta — so swipe stepping
+and prefetch (now 35 frames: home 14 + here 21) cover
+the new offsets automatically. Note: the +60 frame can
+be absent for part of each publication cycle, when JMA's
+freshest forecast basetime still lags the analysis time
+(the +60 target validtime is not published yet); the
+cycle then simply has 6 frames. That predates this
+change and applies to the old offset set too.
+
 Builds: rdr-b1 = home pipeline viewer. rdr-b2 was a server-side
 step only (forecast frames). rdr-b3 = swipe steps frame time
 (+5/+10/+30/+60), and on open the page geolocates, POSTs
