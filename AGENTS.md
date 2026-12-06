@@ -112,7 +112,18 @@ mode|view|vt|off and dropped per mode when its vt
 changes; worst case ~13 MB of ImageData (home 10 +
 here 15 frames). Sim-verified end to end (stubbed wx:
 default +10 first paint, full prefetch, instant
-switches, PNG fallback, reload repaint).
+switches, PNG fallback, reload repaint). Studio 1.0.13,
+package 5e5e88fa270844b8952cb28d0b02951d-1796518172995.aix;
+the same Studio pass also restored the two history
+comments the b14 update had rewritten (rdr-b14 -> back
+to rdr-b13, comments only). DEVICE-VERIFIED 2026-12-06
+by daemon self-drive: title rdr-b15, here +10 painted on
+canvas, listener log showed exactly 25 'radar raw'
+fetches (home 10 + here 15 = full prefetch), then a
+daemon Enter (view near -> wide) and ArrowUp (+10 ->
++30) both repainted from cache with the raw count
+unchanged at 26 (incl. the earlier curl test) — zero
+fetches per switch.
 Frame layout since 2026-11-15 (server-side only, no page
 change): the image is still 448x286, but the map is now
 404x286 (full height) and the legend is a VERTICAL column
