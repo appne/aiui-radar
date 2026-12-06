@@ -190,6 +190,25 @@ old page and want=widehere:10 for a Tokyo test request;
 Tokyo set generated in ~4 s, early meta ~3 s before
 completion). Studio/device verification pending in the
 same round as odk-b19.
+rdr-b17 (2026-12-06, same day): the b16 embed was
+superseded before ever reaching Studio. The user asked
+whether AIUI can hold PNG resources; the official docs
+say yes — bundled assets under assets/ referenced as
+<image src="/assets/...">, and Studio's AIUI Coding can
+upload local images into a project. A direct-paste
+Studio update of the b16 file also failed (the cloud
+browser cannot send Ctrl+C/V at all), so b17 = the b16
+design with the base stage switched to the bundled
+assets (assets/base_home.png, assets/base_wide.png —
+the listener's canonical base PNGs; copies live in the
+local project dir and in the Studio project — the
+GitHub snapshot push is text-only and cannot carry
+them) via imgSrc; BASE_B64/BASE_SUM/b64ToU8/basePix
+are gone and the page is back to ~890 lines. Sim-
+verified (asset paths at the base stage, tap swaps
+assets, want + zoom carry-over unchanged). The b16
+embed remains in GitHub history as the fallback if
+bundled assets fail on device.
 Frame layout since 2026-11-15 (server-side only, no page
 change): the image is still 448x286, but the map is now
 404x286 (full height) and the legend is a VERTICAL column
