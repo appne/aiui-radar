@@ -85,6 +85,34 @@ lines append probeText() (' iPhone:OK PC:NG', '…' while
 a stage is pending); refreshWait() repaints only when
 the composed text changed, so the base map is not
 re-set needlessly. Ported to odekake as odk-b15.
+rdr-b15 = instant view/time switching via canvas (user
+request 2026-12-06, built on the kensho vrf-b37..b43
+canvas findings). Server-side: GET /radar/<frame>.z
+serves the frame's GREEN channel zlib-compressed
+(measured 23,928 B vs the 35,907 B PNG of the same frame
+— the PNG also carries the dead R/B channels; a naive
+RLE was 91,836 B, worse). Page-side: a minimal JS
+inflate (byte-exact vs Python zlib on 13 vectors incl.
+the real frame stream) + expand to ImageData +
+putImageData (1 ms). When a mode becomes ready,
+kickPrefetch queues ALL its views x offsets (current
+selection first, then current view's offsets by
+distance, then other views); the pump expands one frame
+per task tick (the vrf-b42 rule). A switch to a cached
+frame is one putImageData — no blank, no fetch (sim-
+verified: tap and swipe after warm-up cause zero new
+fetches). A switch to a missing frame keeps the current
+picture (status 読込中…); a failed .z falls back to the
+b14 PNG <image> path for that frame. The cold-open
+base-map stage is unchanged (still the <image> PNG), so
+first display is not slower than b14; once the first
+frame paints, the canvas takes over for the session and
+a reload keeps the last frame on it. Cache is keyed
+mode|view|vt|off and dropped per mode when its vt
+changes; worst case ~13 MB of ImageData (home 10 +
+here 15 frames). Sim-verified end to end (stubbed wx:
+default +10 first paint, full prefetch, instant
+switches, PNG fallback, reload repaint).
 Frame layout since 2026-11-15 (server-side only, no page
 change): the image is still 448x286, but the map is now
 404x286 (full height) and the legend is a VERTICAL column
