@@ -226,8 +226,17 @@ Repackage -> Studio Version 1.0.16, package
 GitHub: zero functional differences (only the skipped
 banner comments, blank lines, one stale comment, and
 the package's base_home.png is a pixel-identical
-re-encode). Device verification pending the user's
-resource push (same round as odk-b20).
+re-encode). DEVICE-VERIFIED 2026-12-06 (daemon
+self-drive): title "Radar rdr-b17"; the open's POST
+carried want=here:10 (odekake's carried
+widehere:10); here +10 painted within ~9 s of open
+on the warm listener cache; tap switched to the
+wide here view instantly from the prefetch cache.
+The base-asset stage itself flashed past on the
+warm cache (not eyeballed); the /assets/ render
+mechanism is proven on-device by the odekake
+package (same device, same mechanism) and this
+package's PNGs were verified inside the .aix.
 Frame layout since 2026-11-15 (server-side only, no page
 change): the image is still 448x286, but the map is now
 404x286 (full height) and the legend is a VERTICAL column
