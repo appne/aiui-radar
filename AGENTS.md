@@ -209,6 +209,25 @@ verified (asset paths at the base stage, tap swaps
 assets, want + zoom carry-over unchanged). The b16
 embed remains in GitHub history as the fallback if
 bundled assets fail on device.
+STUDIO DONE 2026-12-06: the PNGs reached the project
+through the user's own route — Download Project, add
+the files locally, "Import from local folder" (the
+Studio web UI has NO file upload: the file tree offers
+only New File/Folder, drag-and-drop is not accepted,
+and AIUI Coding's Upload Image only attaches images
+to the coding conversation on Rokid's CDN — its file
+tools are text-only). Agent ID unchanged. The b15 ->
+b17 code update went in as 16 enumerated AIUI Coding
+edits + 1 repair (EDIT 3 had also dropped onLoad's
+startProbes() call); all Find counts matched.
+Repackage -> Studio Version 1.0.16, package
+5e5e88fa270844b8952cb28d0b02951d-1796538024007.aix
+(69.71 KB). The downloaded .aix diffs CLEAN against
+GitHub: zero functional differences (only the skipped
+banner comments, blank lines, one stale comment, and
+the package's base_home.png is a pixel-identical
+re-encode). Device verification pending the user's
+resource push (same round as odk-b20).
 Frame layout since 2026-11-15 (server-side only, no page
 change): the image is still 448x286, but the map is now
 404x286 (full height) and the legend is a VERTICAL column
